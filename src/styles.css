@@ -13,6 +13,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: "Wedding Heading";
+  src: url("@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: optional;
+}
+
+.wedding-heading {
+  font-family: "Wedding Heading", Georgia, serif;
+  font-weight: 400;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 .invitation-cover {
   min-height: 100svh;
   overflow: hidden;

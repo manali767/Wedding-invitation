@@ -25,6 +25,7 @@ import holdingHandsPhoto from "@/assets/WhatsApp Image 2026-07-30 at 10.34.54 PM
 import coupleVideo from "@/assets/WhatsApp Video 2026-07-30 at 10.51.20 PM.mp4";
 import aiCouplePhoto from "@/assets/wedding-portrait.webp";
 import floralPanel from "@/assets/sage-floral-panel.webp";
+import weddingHeadingFont from "@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url";
 
 const storyPhotos = [
   storyPhotoOne,
@@ -40,7 +41,10 @@ const storyPhotos = [
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    links: [{ rel: "preload", as: "image", href: floralPanel, type: "image/webp" }],
+    links: [
+      { rel: "preload", as: "image", href: floralPanel, type: "image/webp" },
+      { rel: "preload", as: "font", href: weddingHeadingFont, type: "font/woff2", crossOrigin: "anonymous" },
+    ],
     meta: [
       { title: "Deep & Manali — A Wedding Invitation" },
       {
@@ -1033,11 +1037,11 @@ function Invitation() {
   const [musicOn, setMusicOn] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (opened) {
       window.scrollTo({ top: 0, behavior: "instant" });
-      headingRef.current?.focus({ preventScroll: true });
+      heroRef.current?.focus({ preventScroll: true });
     }
   }, [opened]);
 
@@ -1093,7 +1097,10 @@ function Invitation() {
       {/* HERO SECTION */}
       <section
         id="top"
-        className="relative min-h-screen flex items-center justify-center px-4 py-24 md:py-32 overflow-hidden"
+        ref={heroRef}
+        tabIndex={-1}
+        aria-labelledby="wedding-heading"
+        className="relative min-h-screen flex items-center justify-center px-4 py-24 md:py-32 overflow-hidden focus:outline-hidden"
       >
         {/* Glowing Royal Arch Background Frame */}
         <RoyalArch className="absolute top-8 left-1/2 -translate-x-1/2 opacity-75 pointer-events-none w-[92%] max-w-4xl" />
@@ -1107,7 +1114,7 @@ function Invitation() {
         />
 
         {/* Grand Wedding Card Container */}
-        <div className="relative z-10 w-full max-w-4xl text-center wedding-card-frame rounded-3xl p-8 md:p-16 my-6 float-in shadow-2xl">
+        <div className="relative z-10 w-full max-w-4xl text-center wedding-card-frame rounded-3xl p-8 md:p-16 my-6 shadow-2xl">
           {/* Corner Flourish Insets */}
           <CornerFlourish className="absolute top-4 left-4 opacity-75" />
           <CornerFlourish className="absolute top-4 right-4 rotate-90 opacity-75" />
@@ -1148,9 +1155,8 @@ function Invitation() {
               </div>
 
               <h1
-                ref={headingRef}
-                tabIndex={-1}
-                className="font-display text-6xl md:text-8xl lg:text-9xl leading-[0.95] tracking-tight focus:outline-hidden"
+                id="wedding-heading"
+                className="wedding-heading text-6xl md:text-8xl lg:text-9xl leading-[0.95] tracking-tight"
                 style={{
                   background: "linear-gradient(135deg, #5c3d1e 0%, #8b5e3c 30%, #c9a96e 55%, #8b5e3c 80%, #5c3d1e 100%)",
                   WebkitBackgroundClip: "text",
@@ -1161,7 +1167,7 @@ function Invitation() {
               >
                 Deep
                 <span
-                  className="ornament block my-2 font-serif"
+                  className="block my-2 italic"
                   style={{
                     fontSize: "clamp(2rem, 5vw, 3.5rem)",
                     background: "linear-gradient(90deg, #b8942a, #e8c96a, #b8942a)",
