@@ -1150,7 +1150,7 @@ function Invitation() {
               <h1
                 ref={headingRef}
                 tabIndex={-1}
-                className="font-display text-6xl md:text-8xl lg:text-9xl leading-[0.95] tracking-tight"
+                className="font-display text-6xl md:text-8xl lg:text-9xl leading-[0.95] tracking-tight focus:outline-hidden"
                 style={{
                   background: "linear-gradient(135deg, #5c3d1e 0%, #8b5e3c 30%, #c9a96e 55%, #8b5e3c 80%, #5c3d1e 100%)",
                   WebkitBackgroundClip: "text",
