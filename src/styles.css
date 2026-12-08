@@ -1,0 +1,275 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@import "@fontsource/cormorant-garamond/300.css";
+@import "@fontsource/cormorant-garamond/400.css";
+@import "@fontsource/cormorant-garamond/500-italic.css";
+@import "@fontsource/cormorant-garamond/600.css";
+@import "@fontsource/karla/300.css";
+@import "@fontsource/karla/400.css";
+@import "@fontsource/karla/500.css";
+@import "@fontsource/pinyon-script/400.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-blush: var(--blush);
+  --color-ivory: var(--ivory);
+  --color-rose: var(--rose);
+  --color-cocoa: var(--cocoa);
+  --color-sage: var(--sage);
+  --color-gold: var(--gold);
+  --color-maroon: var(--maroon);
+
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --radius: 0.5rem;
+
+  /* Deep Maroon & Gold Royal Palette */
+  --ivory: #fffdf9;
+  --blush: #f7ebe0;
+  --blush-deep: #ebd4c4;
+  --rose: #c87a84;
+  --cocoa: #3d2b2b;
+  --sage: #708a74;
+  --gold: #d4af37;
+  --maroon: #4a0e17;
+  --maroon-dark: #2a0509;
+
+  --background: var(--ivory);
+  --foreground: var(--cocoa);
+  --card: rgba(255, 253, 249, 0.95);
+  --card-foreground: var(--cocoa);
+  --popover: var(--card);
+  --popover-foreground: var(--cocoa);
+  --primary: var(--maroon);
+  --primary-foreground: var(--ivory);
+  --secondary: var(--blush);
+  --secondary-foreground: var(--maroon);
+  --muted: #f4e8dc;
+  --muted-foreground: #7a585d;
+  --accent: #e6c387;
+  --accent-foreground: var(--maroon);
+  --destructive: #8b0000;
+  --destructive-foreground: var(--ivory);
+  --border: rgba(212, 175, 55, 0.35);
+  --input: rgba(212, 175, 55, 0.25);
+  --ring: var(--gold);
+
+  --shadow-soft: 0 25px 60px -30px rgba(74, 14, 23, 0.25);
+  --shadow-gold: 0 15px 45px -15px rgba(212, 175, 55, 0.35);
+  --gradient-veil: linear-gradient(180deg, rgba(253, 247, 240, 0.2) 0%, rgba(253, 247, 240, 0.85) 60%, var(--ivory) 100%);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: #fdfbf7;
+    background-image:
+      radial-gradient(circle at 50% 25%, rgba(255, 250, 242, 0.95) 0%, transparent 65%),
+      radial-gradient(circle at 10% 20%, rgba(247, 233, 215, 0.65) 0%, transparent 45%),
+      radial-gradient(circle at 90% 80%, rgba(238, 218, 195, 0.5) 0%, transparent 50%),
+      radial-gradient(circle at 50% 90%, rgba(212, 175, 55, 0.14) 0%, transparent 60%),
+      linear-gradient(180deg, #fdfbf7 0%, #f7ece1 35%, #ebd7c5 75%, #dec2ad 100%);
+    background-attachment: fixed;
+    color: var(--color-foreground);
+    font-family: var(--font-body);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    letter-spacing: 0.42em;
+    font-size: 0.7rem;
+    color: var(--maroon);
+    font-weight: 500;
+  }
+  .rule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--gold);
+  }
+  .rule::before, .rule::after {
+    content: "";
+    height: 1px;
+    width: 3rem;
+    background: currentColor;
+    opacity: 0.5;
+  }
+  .ornament {
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-style: italic;
+  }
+
+  /* Royal gold subtle geometric pattern */
+  .bg-royal-pattern {
+    background-image:
+      radial-gradient(rgba(212, 175, 55, 0.13) 1.2px, transparent 0),
+      radial-gradient(rgba(74, 14, 23, 0.06) 1px, transparent 0);
+    background-size: 36px 36px;
+    background-position: 0 0, 18px 18px;
+  }
+
+  /* Luxury Wedding Invitation Card Frame with Double Gold Foil Inset Lines */
+  .wedding-card-frame {
+    position: relative;
+    background: rgba(255, 253, 249, 0.92);
+    border: 1px solid rgba(212, 175, 55, 0.4);
+    box-shadow:
+      0 20px 50px -15px rgba(74, 14, 23, 0.15),
+      0 0 0 1px rgba(255, 255, 255, 0.8) inset,
+      0 0 30px rgba(212, 175, 55, 0.15);
+  }
+
+  .wedding-card-frame::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px stroke;
+    border-color: rgba(212, 175, 55, 0.35);
+    pointer-events: none;
+    border-radius: calc(var(--radius) - 2px);
+  }
+
+  /* Metallic Gold Text Highlight */
+  .gold-foil-text {
+    background: linear-gradient(135deg, #4a0e17 0%, #d4af37 50%, #6b1420 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.float-in { animation: float-in 0.9s ease-out both; }
+
+@keyframes petal-drift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+.petal-drift { animation: petal-drift 6s ease-in-out infinite; }
+
+@keyframes sparkle-shimmer {
+  0%, 100% { opacity: 0.25; transform: scale(0.85) rotate(0deg); }
+  50% { opacity: 0.95; transform: scale(1.25) rotate(15deg); }
+}
+.sparkle-shimmer { animation: sparkle-shimmer 3.5s ease-in-out infinite; }
+
+@keyframes ambient-glow {
+  0%, 100% { transform: scale(1) translate(0, 0); opacity: 0.4; }
+  50% { transform: scale(1.15) translate(12px, -12px); opacity: 0.7; }
+}
+.ambient-glow { animation: ambient-glow 14s ease-in-out infinite alternate; }
+
+@keyframes float-sparkle {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-90px) translateX(25px);
+    opacity: 0;
+  }
+}
+.animate-float-sparkle {
+  animation: float-sparkle linear infinite;
+}
+
+@keyframes gold-sweep {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
+}
+.animate-gold-sweep {
+  animation: gold-sweep 6s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 140s linear infinite;
+}
+
+@keyframes garland-sway {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50%      { transform: rotate(6deg) translateY(2px); }
+}
+
+@keyframes rise-fade {
+  0%   { transform: translateY(0) scale(0.9); opacity: 0; }
+  10%  { opacity: 0.85; }
+  85%  { opacity: 0.6; }
+  100% { transform: translateY(-115vh) scale(1.05); opacity: 0; }
+}
+.animate-rise-fade {
+  animation: rise-fade linear infinite;
+}
+
+@keyframes diya-flicker {
+  0%, 100% { transform: scale(1) translateY(0); opacity: 1; }
+  25%      { transform: scale(0.94, 1.05) translateY(-0.5px); opacity: 0.92; }
+  50%      { transform: scale(1.05, 0.95) translateY(0.5px); opacity: 1; }
+  75%      { transform: scale(0.97, 1.02) translateY(-0.3px); opacity: 0.95; }
+}
+.diya-flame {
+  transform-origin: center bottom;
+  animation: diya-flicker 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-rise-fade,
+  .diya-flame {
+    animation: none !important;
+  }
+}
