@@ -78,7 +78,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url("./assets/sage-floral-panel.png") center / 100% 100% no-repeat;
+  background: url("./assets/sage-floral-panel.webp") center / 100% 100% no-repeat;
 }
 
 .floral-door-left {

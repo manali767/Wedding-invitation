@@ -23,7 +23,8 @@ import divider from "@/assets/divider.png";
 import couplePhoto from "@/assets/WhatsApp Image 2026-07-30 at 9.54.43 PM.jpeg";
 import holdingHandsPhoto from "@/assets/WhatsApp Image 2026-07-30 at 10.34.54 PM.jpeg";
 import coupleVideo from "@/assets/WhatsApp Video 2026-07-30 at 10.51.20 PM.mp4";
-import aiCouplePhoto from "@/assets/ChatGPT Image Jul 30, 2026, 11_19_08 PM.png";
+import aiCouplePhoto from "@/assets/wedding-portrait.webp";
+import floralPanel from "@/assets/sage-floral-panel.webp";
 
 const storyPhotos = [
   storyPhotoOne,
@@ -39,6 +40,7 @@ const storyPhotos = [
 
 export const Route = createFileRoute("/")({
   head: () => ({
+    links: [{ rel: "preload", as: "image", href: floralPanel, type: "image/webp" }],
     meta: [
       { title: "Deep & Manali — A Wedding Invitation" },
       {
@@ -519,8 +521,9 @@ function BackgroundDecoration() {
 
 /* ─────────────  ENVELOPE INTRO  ───────────── */
 
-function InvitationCover({ onOpen }: {
+function InvitationCover({ onOpen, onReveal }: {
   onOpen: () => void;
+  onReveal: () => void;
 }) {
   const [opening, setOpening] = useState(false);
   useEffect(() => {
@@ -535,12 +538,15 @@ function InvitationCover({ onOpen }: {
       <button
         type="button"
         className={opening ? "floral-invitation is-opening" : "floral-invitation"}
-        onClick={() => setOpening(true)}
+        onClick={() => {
+          onReveal();
+          setOpening(true);
+        }}
         disabled={opening}
         aria-label="Reveal Deep and Manali's wedding invitation"
       >
         <span className="floral-letter" aria-hidden="true">
-          <img src={couplePhoto} alt="" />
+          <img src={couplePhoto} alt="" decoding="async" fetchPriority="low" />
           <span className="floral-letter-names">Deep &amp; Manali</span>
           <span className="floral-letter-date">22 February 2027 · Idar, Gujarat</span>
         </span>
@@ -937,21 +943,48 @@ function BlessingsBoard() {
 /* ─────────────  MAIN COMPONENT  ───────────── */
 
 function StoryCarousel() {
+  const carouselRef = useRef<HTMLDivElement>(null);
   const [api, setApi] = useState<CarouselApi>();
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [visible, setVisible] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (!api || hovered || focused) return;
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(carousel);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!api) return;
+    const updateActiveSlide = () => setActiveSlide(api.selectedScrollSnap());
+    updateActiveSlide();
+    api.on("select", updateActiveSlide);
+    api.on("reInit", updateActiveSlide);
+    return () => {
+      api.off("select", updateActiveSlide);
+      api.off("reInit", updateActiveSlide);
+    };
+  }, [api]);
+
+  const previousSlide = (activeSlide + storyPhotos.length - 1) % storyPhotos.length;
+  const nextSlide = (activeSlide + 1) % storyPhotos.length;
+
+  useEffect(() => {
+    if (!api || !visible || hovered || focused) return;
     const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = window.setInterval(() => {
       if (!motionPreference.matches && !document.hidden) api.scrollNext();
     }, 4500);
     return () => window.clearInterval(timer);
-  }, [api, hovered, focused]);
+  }, [api, visible, hovered, focused]);
 
   return (
     <Carousel
+      ref={carouselRef}
       opts={{ loop: true }}
       setApi={setApi}
       aria-label="Our Story photos"
@@ -965,14 +998,24 @@ function StoryCarousel() {
       <div className="relative">
         <CarouselContent className="ml-0">
           {storyPhotos.map((photo, index) => (
-            <CarouselItem key={photo} className="pl-0" aria-label={`Photo ${index + 1} of ${storyPhotos.length}`}>
-              <img
-                src={photo}
-                alt="Deep & Manali"
-                loading="lazy"
-                draggable={false}
-                className="w-full aspect-[3/4] rounded-2xl bg-ivory object-contain"
-              />
+            <CarouselItem
+              key={photo}
+              className="pl-0"
+              aria-label={`Photo ${index + 1} of ${storyPhotos.length}`}
+              aria-hidden={index !== activeSlide}
+            >
+              <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-ivory">
+                {[previousSlide, activeSlide, nextSlide].includes(index) && (
+                  <img
+                    src={photo}
+                    alt="Deep & Manali"
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className="h-full w-full object-contain"
+                  />
+                )}
+              </div>
             </CarouselItem>
           ))}
         </CarouselContent>
@@ -1000,21 +1043,29 @@ function Invitation() {
 
   const handleOpen = useCallback(() => {
     setOpened(true);
+  }, []);
+
+  const playMusic = useCallback(() => {
     const audio = audioRef.current;
-    if (musicOn && audio) {
+    if (audio?.paused) {
       audio.volume = 0.45;
-      audio.play().catch(() => setMusicOn(false));
+      void audio.play().catch(() => {
+        // A browser can require user interaction before playing audio.
+      });
     }
-  }, [musicOn]);
+  }, []);
+
+  useEffect(() => {
+    playMusic();
+  }, [playMusic]);
 
   const toggleMusic = () => {
     const a = audioRef.current;
     if (!a) return;
     if (a.paused) {
-      a.play().then(() => setMusicOn(true)).catch(() => setMusicOn(false));
+      playMusic();
     } else {
       a.pause();
-      setMusicOn(false);
     }
   };
 
@@ -1027,11 +1078,13 @@ function Invitation() {
         src="/music.mp3"
         loop
         preload="none"
+        onPlay={() => setMusicOn(true)}
+        onPause={() => setMusicOn(false)}
       />
 
 
       {!opened ? (
-        <InvitationCover onOpen={handleOpen} />
+        <InvitationCover onOpen={handleOpen} onReveal={playMusic} />
       ) : (
         <>
       <BackgroundDecoration />
@@ -1142,6 +1195,7 @@ function Invitation() {
               <img
                 src={aiCouplePhoto}
                 alt="Deep & Manali"
+                decoding="async"
                 className="w-full object-cover block"
                 style={{ maxHeight: "420px", objectPosition: "center top" }}
               />
