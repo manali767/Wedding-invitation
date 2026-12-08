@@ -1,12 +1,41 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { submitRsvp } from "@/lib/submitRsvp";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import storyPhotoOne from "@/assets/our-story-1.jpg";
+import storyPhotoTwo from "@/assets/our-story-2.jpg";
+import storyPhotoThree from "@/assets/our-story-3.jpg";
+import storyPhotoFour from "@/assets/our-story-4.jpg";
+import storyPhotoFive from "@/assets/our-story-5.jpg";
+import storyPhotoSix from "@/assets/our-story-6.jpg";
+import storyPhotoSeven from "@/assets/our-story-7.jpg";
+import storyPhotoEight from "@/assets/our-story-8.jpg";
+import storyPhotoNine from "@/assets/our-story-9.jpg";
 import wreath from "@/assets/wreath.png";
 import divider from "@/assets/divider.png";
 import couplePhoto from "@/assets/WhatsApp Image 2026-07-30 at 9.54.43 PM.jpeg";
 import holdingHandsPhoto from "@/assets/WhatsApp Image 2026-07-30 at 10.34.54 PM.jpeg";
 import coupleVideo from "@/assets/WhatsApp Video 2026-07-30 at 10.51.20 PM.mp4";
 import aiCouplePhoto from "@/assets/ChatGPT Image Jul 30, 2026, 11_19_08 PM.png";
+
+const storyPhotos = [
+  storyPhotoOne,
+  storyPhotoTwo,
+  storyPhotoThree,
+  storyPhotoFour,
+  storyPhotoFive,
+  storyPhotoSix,
+  storyPhotoSeven,
+  storyPhotoEight,
+  storyPhotoNine,
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -490,252 +519,37 @@ function BackgroundDecoration() {
 
 /* ─────────────  ENVELOPE INTRO  ───────────── */
 
-function EnvelopeIntro({
-  open,
-  onOpen,
-  musicOn,
-  onToggleMusic,
-}: {
-  open: boolean;
+function InvitationCover({ onOpen }: {
   onOpen: () => void;
-  musicOn: boolean;
-  onToggleMusic: () => void;
 }) {
-  const [phase, setPhase] = useState<"idle" | "breaking" | "opening" | "rising" | "leaving">("idle");
-
-  const handleClick = () => {
-    if (phase !== "idle") return;
-    setPhase("breaking");
-    onOpen();
-    setTimeout(() => setPhase("opening"), 600);
-    setTimeout(() => setPhase("rising"), 1700);
-    setTimeout(() => setPhase("leaving"), 3400);
-  };
-
-  const broken = phase !== "idle";
-  const flapOpen = phase === "opening" || phase === "rising" || phase === "leaving";
-  const letterUp = phase === "rising" || phase === "leaving";
-  const leaving = phase === "leaving";
+  const [opening, setOpening] = useState(false);
+  useEffect(() => {
+    if (!opening) return;
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1600;
+    const timer = window.setTimeout(onOpen, delay);
+    return () => window.clearTimeout(timer);
+  }, [opening, onOpen]);
 
   return (
-    <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center transition-all duration-[1100ms] ease-out ${leaving ? "opacity-0 pointer-events-none scale-105" : "opacity-100"
-        }`}
-      style={{
-        background:
-          "radial-gradient(circle at 50% 40%, #fffdf9 0%, #f7ebe0 45%, #ebd4c4 80%, #dac0af 100%)",
-      }}
-    >
-      <div className="absolute w-[600px] h-[600px] rounded-full bg-rose/15 blur-3xl ambient-glow pointer-events-none" />
-      <div className="absolute inset-0 bg-royal-pattern opacity-50 pointer-events-none" />
+    <main className="invitation-cover">
       <button
         type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleMusic();
-        }}
-        className="absolute top-6 right-6 z-[110] flex items-center gap-3 bg-white/50 backdrop-blur-md px-4 py-2 rounded-full border border-gold/30 hover:bg-white/80 transition-all shadow-soft"
-        aria-label={musicOn ? "Mute music" : "Play music"}
+        className={opening ? "floral-invitation is-opening" : "floral-invitation"}
+        onClick={() => setOpening(true)}
+        disabled={opening}
+        aria-label="Reveal Deep and Manali's wedding invitation"
       >
-        <span className="text-[10px] uppercase tracking-[0.25em] font-medium text-cocoa/70">
-          {musicOn ? "Sound On" : "Sound Off"}
+        <span className="floral-letter" aria-hidden="true">
+          <img src={couplePhoto} alt="" />
+          <span className="floral-letter-names">Deep &amp; Manali</span>
+          <span className="floral-letter-date">22 February 2027 · Idar, Gujarat</span>
         </span>
-        <span
-          className={`relative w-8 h-4 rounded-full transition-colors ${musicOn ? "bg-maroon/70" : "bg-cocoa/20"
-            }`}
-        >
-          <span
-            className={`absolute top-1 w-2 h-2 rounded-full bg-white shadow transition-all ${musicOn ? "right-1" : "left-1"
-              }`}
-          />
-        </span>
+        <span className="floral-door floral-door-left" aria-hidden="true" />
+        <span className="floral-door floral-door-right" aria-hidden="true" />
+        <span className="floral-seal" aria-hidden="true">D<span>&amp;</span>M</span>
+        <span className="floral-prompt">Tap to reveal</span>
       </button>
-
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {Array.from({ length: 22 }).map((_, i) => (
-          <span
-            key={i}
-            className="absolute block rounded-full"
-            style={{
-              width: `${4 + (i % 4)}px`,
-              height: `${4 + (i % 4)}px`,
-              background:
-                i % 3 === 0
-                  ? "rgba(74,14,23,0.35)"
-                  : "rgba(212,175,55,0.25)",
-              left: `${(i * 53) % 100}%`,
-              top: `${(i * 37) % 100}%`,
-              animation: `petal-drift ${9 + (i % 6)}s ease-in-out ${i * 0.25}s infinite`,
-            }}
-          />
-        ))}
-      </div>
-
-      <div className="relative flex flex-col items-center gap-10 px-6 text-center">
-        <p className="ornament text-[10px] uppercase tracking-[0.5em] text-cocoa/70">
-          The honor of your presence
-        </p>
-
-        <div
-          className="relative"
-          style={{
-            perspective: "1400px",
-            width: "min(86vw, 460px)",
-            aspectRatio: "3 / 2",
-          }}
-        >
-          <div
-            className="absolute inset-0 rounded-sm shadow-2xl"
-            style={{ background: "#f4f1ea" }}
-          />
-
-          <div
-            className={`absolute inset-3 bg-white border border-stone-200 shadow-sm flex flex-col items-center justify-center px-6 transition-all ease-[cubic-bezier(0.34,1.56,0.64,1)]`}
-            style={{
-              transitionDuration: "1400ms",
-              transform: letterUp
-                ? "translateY(-58%) scale(1.04)"
-                : "translateY(0) scale(1)",
-              zIndex: letterUp ? 50 : 10,
-            }}
-          >
-            <h3
-              className="text-4xl text-maroon font-serif"
-              style={{ fontFamily: '"Cormorant Garamond", serif' }}
-            >
-              Deep &amp; Manali
-            </h3>
-            <div className="my-3 h-px w-16 bg-gold/50" />
-            <p className="text-[10px] tracking-[0.35em] uppercase text-cocoa/60">
-              22 · February · 2027 · #mandeep
-            </p>
-          </div>
-
-
-          <div className="absolute inset-0 overflow-hidden pointer-events-none rounded-sm">
-            <div
-              className="absolute left-0 top-0 bottom-0 w-1/2 z-20"
-              style={{
-                background: "#efece4",
-                clipPath: "polygon(0 0, 100% 50%, 0 100%)",
-              }}
-            />
-            <div
-              className="absolute right-0 top-0 bottom-0 w-1/2 z-20"
-              style={{
-                background: "#efece4",
-                clipPath: "polygon(100% 0, 0 50%, 100% 100%)",
-              }}
-            />
-            <div
-              className="absolute bottom-0 left-0 right-0 h-1/2 z-30"
-              style={{
-                background: "#e8e5dc",
-                clipPath: "polygon(0 100%, 50% 0, 100% 100%)",
-              }}
-            />
-          </div>
-
-          <div
-            className="absolute top-0 left-0 w-full h-1/2 origin-top transition-transform ease-[cubic-bezier(0.4,0,0.2,1)] shadow-md"
-            style={{
-              background:
-                "linear-gradient(180deg, #efece4 0%, #e6e2d6 100%)",
-              clipPath: "polygon(0 0, 100% 0, 50% 100%)",
-              transformStyle: "preserve-3d",
-              transitionDuration: "1100ms",
-              transform: flapOpen ? "rotateX(180deg)" : "rotateX(0deg)",
-              zIndex: flapOpen ? 5 : 40,
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={handleClick}
-            aria-label="Break seal to open invitation"
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[60] w-20 h-20 hover:scale-105 transition-transform cursor-pointer"
-            style={{ background: "transparent", border: 0, padding: 0 }}
-          >
-            <div className="relative w-full h-full">
-              <div
-                className="absolute inset-0 transition-all duration-700 ease-in"
-                style={{
-                  transform: broken
-                    ? "translateX(-24px) translateY(8px) rotate(-12deg) scale(0.9)"
-                    : "translateX(0)",
-                  opacity: broken ? 0 : 1,
-                  filter: "drop-shadow(0 4px 10px rgba(74,14,23,0.45))",
-                }}
-              >
-                <svg viewBox="0 0 100 100" className="w-full h-full">
-                  <defs>
-                    <radialGradient id="waxL" cx="40%" cy="35%" r="70%">
-                      <stop offset="0%" stopColor="#6b1420" />
-                      <stop offset="100%" stopColor="#2a0509" />
-                    </radialGradient>
-                  </defs>
-                  <path
-                    fill="url(#waxL)"
-                    d="M50,8 C28,8 8,28 8,50 C8,72 28,92 50,92 L50,8 Z"
-                  />
-                  <text
-                    x="34"
-                    y="64"
-                    fill="#d4af37"
-                    fontFamily="Cormorant Garamond, serif"
-                    fontSize="42"
-                    fontWeight="600"
-                  >
-                    D
-                  </text>
-                </svg>
-              </div>
-
-              <div
-                className="absolute inset-0 transition-all duration-700 ease-in"
-                style={{
-                  transform: broken
-                    ? "translateX(24px) translateY(8px) rotate(12deg) scale(0.9)"
-                    : "translateX(0)",
-                  opacity: broken ? 0 : 1,
-                  filter: "drop-shadow(0 4px 10px rgba(74,14,23,0.45))",
-                }}
-              >
-                <svg viewBox="0 0 100 100" className="w-full h-full">
-                  <defs>
-                    <radialGradient id="waxR" cx="60%" cy="35%" r="70%">
-                      <stop offset="0%" stopColor="#6b1420" />
-                      <stop offset="100%" stopColor="#2a0509" />
-                    </radialGradient>
-                  </defs>
-                  <path
-                    fill="url(#waxR)"
-                    d="M50,8 C72,8 92,28 92,50 C92,72 72,92 50,92 L50,8 Z"
-                  />
-                  <text
-                    x="50"
-                    y="64"
-                    fill="#d4af37"
-                    fontFamily="Cormorant Garamond, serif"
-                    fontSize="42"
-                    fontWeight="600"
-                  >
-                    M
-                  </text>
-                </svg>
-              </div>
-            </div>
-          </button>
-        </div>
-
-        <p
-          className={`text-[10px] tracking-[0.5em] uppercase text-cocoa/50 transition-opacity duration-500 ${broken ? "opacity-0" : "opacity-100 animate-pulse"
-            }`}
-        >
-          Click seal to open
-        </p>
-      </div>
-    </div>
+    </main>
   );
 }
 
@@ -1122,23 +936,76 @@ function BlessingsBoard() {
 
 /* ─────────────  MAIN COMPONENT  ───────────── */
 
+function StoryCarousel() {
+  const [api, setApi] = useState<CarouselApi>();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!api || hovered || focused) return;
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (!motionPreference.matches && !document.hidden) api.scrollNext();
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [api, hovered, focused]);
+
+  return (
+    <Carousel
+      opts={{ loop: true }}
+      setApi={setApi}
+      aria-label="Our Story photos"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+    >
+      <div className="relative">
+        <CarouselContent className="ml-0">
+          {storyPhotos.map((photo, index) => (
+            <CarouselItem key={photo} className="pl-0" aria-label={`Photo ${index + 1} of ${storyPhotos.length}`}>
+              <img
+                src={photo}
+                alt="Deep & Manali"
+                loading="lazy"
+                draggable={false}
+                className="w-full aspect-[3/4] rounded-2xl bg-ivory object-contain"
+              />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+        <CarouselPrevious type="button" className="isolate left-2 size-11 border-0 bg-transparent text-maroon shadow-none before:absolute before:inset-2 before:-z-10 before:rounded-full before:bg-ivory/95 before:shadow-md hover:bg-transparent hover:before:bg-ivory [&>svg]:size-3" />
+        <CarouselNext type="button" className="isolate right-2 size-11 border-0 bg-transparent text-maroon shadow-none before:absolute before:inset-2 before:-z-10 before:rounded-full before:bg-ivory/95 before:shadow-md hover:bg-transparent hover:before:bg-ivory [&>svg]:size-3" />
+      </div>
+    </Carousel>
+  );
+}
+
 function Invitation() {
   const weddingDate = useMemo(() => new Date("2027-02-22T12:39:00+05:30"), []);
   const { d, h, m, s } = useCountdown(weddingDate);
   const [opened, setOpened] = useState(false);
-  const [musicOn, setMusicOn] = useState(true);
+  const [musicOn, setMusicOn] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  const handleOpen = () => {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (opened) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      headingRef.current?.focus({ preventScroll: true });
+    }
+  }, [opened]);
+
+  const handleOpen = useCallback(() => {
     setOpened(true);
-    setTimeout(() => {
-      const a = audioRef.current;
-      if (a) {
-        a.volume = 0.45;
-        a.play().catch(() => setMusicOn(false));
-      }
-    }, 900);
-  };
+    const audio = audioRef.current;
+    if (musicOn && audio) {
+      audio.volume = 0.45;
+      audio.play().catch(() => setMusicOn(false));
+    }
+  }, [musicOn]);
 
   const toggleMusic = () => {
     const a = audioRef.current;
@@ -1153,24 +1020,22 @@ function Invitation() {
 
   return (
     <div className="relative min-h-screen text-foreground overflow-x-hidden bg-transparent">
-      <BackgroundDecoration />
+
 
       <audio
         ref={audioRef}
         src="/music.mp3"
         loop
-        preload="auto"
+        preload="none"
       />
 
 
+      {!opened ? (
+        <InvitationCover onOpen={handleOpen} />
+      ) : (
+        <>
+      <BackgroundDecoration />
       <StickyNav opened={opened} musicOn={musicOn} onToggleMusic={toggleMusic} />
-
-      <EnvelopeIntro
-        open={opened}
-        onOpen={handleOpen}
-        musicOn={musicOn}
-        onToggleMusic={toggleMusic}
-      />
 
       {/* HERO SECTION */}
       <section
@@ -1230,6 +1095,8 @@ function Invitation() {
               </div>
 
               <h1
+                ref={headingRef}
+                tabIndex={-1}
                 className="font-display text-6xl md:text-8xl lg:text-9xl leading-[0.95] tracking-tight"
                 style={{
                   background: "linear-gradient(135deg, #5c3d1e 0%, #8b5e3c 30%, #c9a96e 55%, #8b5e3c 80%, #5c3d1e 100%)",
@@ -1378,14 +1245,7 @@ function Invitation() {
             {/* Photo Column */}
             <div className="lg:col-span-5 flex flex-col items-center">
               <div className="relative w-full max-w-xs sm:max-w-sm rounded-[2rem] p-3 bg-gradient-to-b from-amber-100/90 via-white to-amber-200/50 border border-gold/50 shadow-xl">
-                <div className="relative rounded-2xl overflow-hidden aspect-[3/4] shadow-md">
-                  <img
-                    src={couplePhoto}
-                    alt="Deep & Manali"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl pointer-events-none" />
-                </div>
+                <StoryCarousel />
                 <div className="mt-3 text-center">
                   <span className="eyebrow text-[11px] text-maroon font-semibold tracking-[0.3em]">
                     Deep &amp; Manali
@@ -1471,6 +1331,8 @@ function Invitation() {
           <span className="block mt-1 not-italic tracking-widest">— Deep &amp; Manali</span>
         </p>
       </footer>
+        </>
+      )}
     </div>
   );
 }
