@@ -525,6 +525,33 @@ function BackgroundDecoration() {
 
 /* ─────────────  ENVELOPE INTRO  ───────────── */
 
+function ImageWithSkeleton({
+  className,
+  alt,
+  ...imageProps
+}: React.ImgHTMLAttributes<HTMLImageElement>) {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const checkCachedImage = useCallback((image: HTMLImageElement | null) => {
+    if (image?.complete) setStatus(image.naturalWidth ? "ready" : "error");
+  }, []);
+
+  return (
+    <span className={`image-placeholder ${className ?? ""}`} data-image-status={status}>
+      <img
+        {...imageProps}
+        ref={checkCachedImage}
+        alt={status === "error" ? "" : alt}
+        decoding="async"
+        onLoad={() => setStatus("ready")}
+        onError={() => setStatus("error")}
+      />
+      {status === "error" && alt && (
+        <span className="image-placeholder-message">Photo unavailable</span>
+      )}
+    </span>
+  );
+}
+
 function InvitationCover({ onOpen, onReveal }: {
   onOpen: () => void;
   onReveal: () => void;
@@ -550,12 +577,16 @@ function InvitationCover({ onOpen, onReveal }: {
         aria-label="Reveal Deep and Manali's wedding invitation"
       >
         <span className="floral-letter" aria-hidden="true">
-          <img src={couplePhoto} alt="" decoding="async" fetchPriority="low" />
+          <ImageWithSkeleton className="floral-letter-photo" src={couplePhoto} alt="" fetchPriority="low" />
           <span className="floral-letter-names">Deep &amp; Manali</span>
           <span className="floral-letter-date">22 February 2027 · Idar, Gujarat</span>
         </span>
-        <span className="floral-door floral-door-left" aria-hidden="true" />
-        <span className="floral-door floral-door-right" aria-hidden="true" />
+        <span className="floral-door floral-door-left" aria-hidden="true">
+          <ImageWithSkeleton src={floralPanel} alt="" />
+        </span>
+        <span className="floral-door floral-door-right" aria-hidden="true">
+          <ImageWithSkeleton src={floralPanel} alt="" />
+        </span>
         <span className="floral-seal" aria-hidden="true">D<span>&amp;</span>M</span>
         <span className="floral-prompt">Tap to reveal</span>
       </button>
@@ -1010,13 +1041,12 @@ function StoryCarousel() {
             >
               <div className="aspect-[3/4] overflow-hidden rounded-2xl bg-ivory">
                 {[previousSlide, activeSlide, nextSlide].includes(index) && (
-                  <img
+                  <ImageWithSkeleton
                     src={photo}
                     alt="Deep & Manali"
                     loading="lazy"
-                    decoding="async"
                     draggable={false}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full story-photo"
                   />
                 )}
               </div>
@@ -1198,12 +1228,10 @@ function Invitation() {
 
             {/* Couple Photo */}
             <div className="flex-shrink-0 w-56 md:w-72 lg:w-80 rounded-3xl overflow-hidden border-2 border-gold/50 shadow-2xl">
-              <img
+              <ImageWithSkeleton
                 src={aiCouplePhoto}
                 alt="Deep & Manali"
-                decoding="async"
-                className="w-full object-cover block"
-                style={{ maxHeight: "420px", objectPosition: "center top" }}
+                className="hero-photo aspect-[3/4] max-h-[420px] w-full"
               />
             </div>
 
